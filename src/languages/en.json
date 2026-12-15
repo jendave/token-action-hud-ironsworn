@@ -6,27 +6,10 @@
       "decrease": "Decrease",
       "momentum": {
         "reset": "Momentum Reset",
-        "max": "Momentum Max",
-        "increase": "Momentum +1",
-        "decrease": "Momentum -1"
-      },
-      "health": {
-        "increase": "Health +1",
-        "decrease": "Health -1"
-      },
-      "spirit": {
-        "increase": "Spirit +1",
-        "decrease": "Spirit -1"
-      },
-      "supply": {
-        "increase": "Supply +1",
-        "decrease": "Supply -1"
-      },
-      "hold": {
-        "increase": "Hold +1",
-        "decrease": "Hold -1"
+        "max": "Momentum Max"
       },
       "combatPosition": {
+        "label": "Combat Position",
         "inControl": {
           "name": "In Control",
           "description": "When you are in control, you make proactive moves to gain advantage and inflict forceful damage or destruction."
@@ -76,7 +59,6 @@
       },
       "starforged": {
         "burdens": {
-          "description": "Burdens are a result of life-changing experiences that leave you bound to new vows. Clearing a burden can only be accomplished by resolving the quest.",
           "contents": {
             "doomed": {
               "description": "Doomed is marked when you Face Death and return from death's door with a soul-bound quest."
@@ -90,7 +72,6 @@
           }
         },
         "lasting_effects": {
-          "description": "Lasting effects are permanent. They forever impact your character through the momentum adjustment and—more importantly—the narrative impact of being permanently harmed or traumatized. You should factor this impact into how you perform moves and how you interact with the world.",
           "contents": {
             "permanently_harmed": {
               "description": "Permanently harmed may be marked when you are at 0 health and fail to Endure Harm. You have suffered a wound that you must reckon with, such as the loss of an eye or hand. Or you bear physical scars that are a constant reminder of a harrowing incident."
@@ -101,7 +82,6 @@
           }
         },
         "misfortunes": {
-          "description": "As with all impacts, misfortunes affect your max momentum and momentum reset. In addition, if you are wounded, shaken, or unprepared, you cannot increase the associated condition meter.",
           "contents": {
             "wounded": {
               "description": "Wounded may be marked when you are at 0 health and fail to Endure Harm. You are severely injured."
@@ -115,7 +95,6 @@
           }
         },
         "vehicle_troubles": {
-          "description": "Vehicle troubles are linked to a specific vehicle, either your command vehicle asset or a support vehicle asset. These impacts are only a factor when you are piloting or aboard that vehicle. Otherwise, they do not count as an impact and do not affect your maximum momentum and momentum reset.",
           "contents": {
             "battered": {
               "description": "Battered may be marked when your vehicle is at 0 integrity and you fail to Withstand Damage. The vehicle is barely holding together."
@@ -128,7 +107,6 @@
       },
       "ironsworn": {
         "conditions": {
-          "description": "As with all debilities, conditions impact your max momentum and momentum reset. In addition, if you are wounded, shaken, or unprepared, you cannot increase the associated track.",
           "contents": {
             "wounded": {
               "description": "You are severely injured and need treatment to recover."
@@ -145,7 +123,6 @@
           }
         },
         "banes": {
-          "description": "Banes are permanent. They forever impact your character through the momentum penalty and—more importantly—through the narrative impact of being maimed or corrupted.",
           "contents": {
             "maimed": {
               "description": "You have suffered a wound which causes you ongoing physical challenges, such as the loss of an eye or hand. Or, you bear horrific scars which serve as a constant reminder of your failures."
@@ -156,7 +133,6 @@
           }
         },
         "burdens": {
-          "description": "Burdens are a result of life-changing experiences that leave you bound to quests. Clearing a burden can only be accomplished by resolving the quest.",
           "contents": {
             "cursed": {
               "description": "Cursed is marked when you Face Death and return with a soul-bound quest. This burden can only be cleared by completing the quest."
@@ -166,9 +142,28 @@
             }
           }
         }
+      },
+      "group": "Group",
+      "rollHandler": "Core Ironsworn",
+      "style": "Ironsworn",
+      "progress": {
+        "tooltip": "{boxes}\u00a0boxes, {ticks}\u00a0ticks"
+      },
+      "writeEpilogue": "Write Your Epilogue",
+      "newTrack": {
+        "progress": {
+          "name": "Progress",
+          "label": "<< Create new progress track >>"
+        },
+        "vow": {
+          "name": "Vow",
+          "label": "<< Create new vow >>"
+        },
+        "connection": {
+          "name": "Connection",
+          "label": "<< Create new connection >>"
+        }
       }
-    },
-    "utility": "utility",
-    "combatPosition": "Combat Position"
+    }
   }
 }

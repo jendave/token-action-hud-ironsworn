@@ -1,23 +1,23 @@
 import { GROUP } from './constants.js'
 
 /**
- * Default layout and groups
+ * Build the default layout and groups
+ * @param {(key: string) => string} i18n Localize a key
+ * @returns {{layout: object[], groups: object[]}} The default layout and groups
  */
-export let DEFAULTS = null
-
-Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
-    const groups = GROUP
-    Object.values(groups).forEach(group => {
-        group.name = coreModule.api.Utils.i18n(group.name)
-        group.listName = `Group: ${coreModule.api.Utils.i18n(group.listName ?? group.name)}`
-    })
+export function buildDefaults(i18n) {
+    const groups = Object.fromEntries(Object.entries(GROUP).map(([key, group]) => {
+        const name = i18n(group.name)
+        return [key, { ...group, name, listName: `${i18n('tokenActionHud.ironsworn.group')}: ${name}` }]
+    }))
     const groupsArray = Object.values(groups)
-    DEFAULTS = {
+    const ruleset = (key) => `${i18n('IRONSWORN.ITEMS.TypeMove')} ${i18n(`IRONSWORN.RULESETS.${key}`)}`
+    return {
         layout: [
             {
                 nestId: 'asset',
                 id: 'asset',
-                name: coreModule.api.Utils.i18n('IRONSWORN.ITEMS.TypeAsset'),
+                name: i18n('IRONSWORN.ITEMS.TypeAsset'),
                 groups: [
                     { ...groups.path, nestId: 'asset_path' },
                     { ...groups.companion, nestId: 'asset_companion' },
@@ -32,7 +32,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'progress',
                 id: 'progress',
-                name: coreModule.api.Utils.i18n('IRONSWORN.ITEMS.SubtypeProgress'),
+                name: i18n('IRONSWORN.ITEMS.SubtypeProgress'),
                 groups: [
                     { ...groups.progress, nestId: 'progress_progress' },
                     { ...groups.vow, nestId: 'progress_vow' },
@@ -42,7 +42,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'connection',
                 id: 'connection',
-                name: coreModule.api.Utils.i18n('IRONSWORN.ITEMS.SubtypeConnection'),
+                name: i18n('IRONSWORN.ITEMS.SubtypeConnection'),
                 groups: [
                     { ...groups.connection, nestId: 'connection_connection', settings: { showTitle: false } }
                 ]
@@ -50,7 +50,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'stat',
                 id: 'stat',
-                name: coreModule.api.Utils.i18n('IRONSWORN.Stats'),
+                name: i18n('IRONSWORN.Stats'),
                 groups: [
                     { ...groups.stat, nestId: 'stat_stat', settings: { showTitle: false } }
                 ]
@@ -58,7 +58,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'meter',
                 id: 'meter',
-                name: coreModule.api.Utils.i18n('tokenActionHud.ironsworn.meters'),
+                name: i18n('tokenActionHud.ironsworn.meters'),
                 groups: [
                     { ...groups.health, nestId: 'meter_health', settings: { showTitle: false } },
                     { ...groups.spirit, nestId: 'meter_spirit', settings: { showTitle: false } },
@@ -70,7 +70,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'impact',
                 id: 'impact',
-                name: coreModule.api.Utils.i18n('IRONSWORN.Impacts'),
+                name: i18n('IRONSWORN.Impacts'),
                 groups: [
                     { ...groups.misfortune, nestId: 'impact_misfortune' },
                     { ...groups.lastingEffect, nestId: 'impact_lastingEffect' },
@@ -83,7 +83,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'combatPosition',
                 id: 'combatPosition',
-                name: coreModule.api.Utils.i18n('tokenActionHud.combatPosition'),
+                name: i18n('tokenActionHud.ironsworn.combatPosition.label'),
                 groups: [
                     { ...groups.combatPosition, nestId: 'combatPosition_combatPosition', settings: { showTitle: false } }
                 ]
@@ -91,7 +91,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'legacy',
                 id: 'legacy',
-                name: coreModule.api.Utils.i18n('IRONSWORN.Legacies'),
+                name: i18n('IRONSWORN.Legacies'),
                 groups: [
                     { ...groups.quest, nestId: 'legacy_quest', settings: { showTitle: false } },
                     { ...groups.bond, nestId: 'legacy_bond', settings: { showTitle: false } },
@@ -101,7 +101,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'moveClassic',
                 id: 'moveClassic',
-                name: coreModule.api.Utils.i18n('IRONSWORN.ITEMS.TypeMove') + " " + coreModule.api.Utils.i18n('IRONSWORN.RULESETS.classic'),
+                name: ruleset('classic'),
                 settings: { collapse: true },
                 groups: [
                     { ...groups.adventureMoveClassic, nestId: 'moveClassic_adventureMoveClassic', settings: { collapse: true } },
@@ -115,7 +115,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'moveDelve',
                 id: 'moveDelve',
-                name: coreModule.api.Utils.i18n('IRONSWORN.ITEMS.TypeMove') + " " + coreModule.api.Utils.i18n('IRONSWORN.RULESETS.delve'),
+                name: ruleset('delve'),
                 settings: { collapse: true },
                 groups: [
                     { ...groups.delveMoveDelve, nestId: 'moveDelve_delveMoveDelve', settings: { collapse: true } },
@@ -127,7 +127,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'moveStarforged',
                 id: 'moveStarforged',
-                name: coreModule.api.Utils.i18n('IRONSWORN.ITEMS.TypeMove') + " " + coreModule.api.Utils.i18n('IRONSWORN.RULESETS.starforged'),
+                name: ruleset('starforged'),
                 settings: { collapse: true },
                 groups: [
                     { ...groups.sessionMoveStarforged, nestId: 'moveStarforged_sessionMoveStarforged', settings: { collapse: true } },
@@ -147,7 +147,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'moveSunderedIsles',
                 id: 'moveSunderedIsles',
-                name: coreModule.api.Utils.i18n('IRONSWORN.ITEMS.TypeMove') + " " + coreModule.api.Utils.i18n('IRONSWORN.RULESETS.sundered_isles'),
+                name: ruleset('sundered_isles'),
                 settings: { collapse: true },
                 groups: [
                     { ...groups.explorationMoveSunderedIsles, nestId: 'moveSunderedIsles_explorationMoveSunderedIsles', settings: { collapse: true } },
@@ -159,7 +159,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'moveLodestar',
                 id: 'moveLodestar',
-                name: coreModule.api.Utils.i18n('IRONSWORN.ITEMS.TypeMove') + " " + coreModule.api.Utils.i18n('IRONSWORN.RULESETS.lodestar'),
+                name: ruleset('lodestar'),
                 settings: { collapse: true },
                 groups: [
                     { ...groups.adventureMoveLodestar, nestId: 'moveLodestar_adventureMoveLodestar', settings: { collapse: true } },
@@ -169,15 +169,13 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             {
                 nestId: 'utility',
                 id: 'utility',
-                name: coreModule.api.Utils.i18n('tokenActionHud.utility'),
+                name: i18n('tokenActionHud.utility'),
                 groups: [
-                    { ...groups.combat, nestId: 'utility_combat' },
                     { ...groups.token, nestId: 'utility_token' },
-                    { ...groups.rests, nestId: 'utility_rests' },
-                    { ...groups.utility, nestId: 'utility_utility' }
+                    { ...groups.combat, nestId: 'utility_combat' }
                 ]
             }
         ],
         groups: groupsArray
     }
-})
+}

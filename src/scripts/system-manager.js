@@ -1,92 +1,70 @@
-// System Module Imports
-import { ActionHandler } from './action-handler.js'
-import { RollHandler as Core } from './roll-handler.js'
 import { MODULE } from './constants.js'
-import { DEFAULTS } from './defaults.js'
-import * as systemSettings from './settings.js'
+import { buildDefaults } from './defaults.js'
 
-export let SystemManager = null
-
-Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
+/**
+ * Create the SystemManager class on top of Token Action HUD Core's API
+ * @param {object} api                    Token Action HUD Core's API (coreModule.api)
+ * @param {object} handlers
+ * @param {Function} handlers.ActionHandler The ActionHandler class
+ * @param {Function} handlers.RollHandler   The RollHandler class
+ * @returns {typeof api.SystemManager}      The SystemManager class
+ */
+export function createSystemManager(api, { ActionHandler, RollHandler }) {
     /**
-     * Extends Token Action HUD Core's SystemManager class
+     * Connects the Ironsworn handlers, layout and style to Token Action HUD Core
      */
-    SystemManager = class SystemManager extends coreModule.api.SystemManager {
+    return class SystemManager extends api.SystemManager {
         /**
          * Returns an instance of the ActionHandler to Token Action HUD Core
-         * Called by Token Action HUD Core
          * @override
-         * @returns {class} The ActionHandler instance
+         * @returns {object} The ActionHandler instance
          */
         getActionHandler() {
             return new ActionHandler()
         }
 
         /**
-         * Returns a list of roll handlers to Token Action HUD Core
-         * Used to populate the Roll Handler module setting choices
-         * Called by Token Action HUD Core
+         * Returns the roll handlers offered in Token Action HUD Core's Roll Handler setting
          * @override
          * @returns {object} The available roll handlers
          */
         getAvailableRollHandlers() {
-            const coreTitle = 'Core Ironsworn'
-            const choices = { core: coreTitle }
-            return choices
+            return { core: api.Utils.i18n('tokenActionHud.ironsworn.rollHandler') }
         }
 
         /**
          * Returns an instance of the RollHandler to Token Action HUD Core
-         * Called by Token Action HUD Core
          * @override
          * @param {string} rollHandlerId The roll handler ID
-         * @returns {class}              The RollHandler instance
+         * @returns {object}             The RollHandler instance
          */
         getRollHandler(rollHandlerId) {
-            let rollHandler
-            switch (rollHandlerId) {
-                case 'core':
-                default:
-                    rollHandler = new Core()
-                    break
-            }
-            return rollHandler
+            return new RollHandler()
         }
 
         /**
          * Returns the default layout and groups to Token Action HUD Core
-         * Called by Token Action HUD Core
-         * @returns {object} The default layout and groups
+         * @override
+         * @returns {Promise<object>} The default layout and groups
          */
         async registerDefaults() {
-            return DEFAULTS
-        }
-
-        /**
-         * Register Token Action HUD system module settings
-         * Called by Token Action HUD Core
-         * @override
-         * @param {function} coreUpdate The Token Action HUD Core update function
-         */
-        registerSettings(coreUpdate) {
-            systemSettings.register(coreUpdate)
+            return buildDefaults((key) => api.Utils.i18n(key))
         }
 
         /**
          * Returns styles to Token Action HUD Core
-         * Called by Token Action HUD Core
          * @override
          * @returns {object} The TAH system styles
          */
         registerStyles() {
             return {
                 template: {
-                    class: 'tah-style-template-style', // The class to add to first DIV element
-                    file: 'tah-ironsworn', // The file without the css extension
-                    moduleId: MODULE.ID, // The module ID
-                    name: 'Template Style' // The name to display in the Token Action HUD Core 'Style' module setting
+                    class: 'tah-style-template-style',
+                    file: 'tah-ironsworn',
+                    moduleId: MODULE.ID,
+                    name: api.Utils.i18n('tokenActionHud.ironsworn.style')
                 }
             }
         }
     }
-})
+}

@@ -2,7 +2,7 @@
 
 ![GitHub all releases](https://img.shields.io/github/downloads/jendave/token-action-hud-ironsworn/total)
 [![Latest Version](https://img.shields.io/github/v/release/jendave/token-action-hud-ironsworn?display_name=tag&sort=semver&label=Latest%20Version)](https://github.com/jendave/token-action-hud-ironsworn/releases/latest)
-![Foundry Version](https://img.shields.io/endpoint?url=https://foundryshields.com/version?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjendave%2Ftoken-action-hud-ironsworn%2Fmain%2Fmodule.json)
+![Foundry Version](https://img.shields.io/endpoint?url=https://foundryshields.com/version?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjendave%2Ftoken-action-hud-ironsworn%2Fmain%2Fsrc%2Fmodule.json)
 [![License](https://img.shields.io/github/license/jendave/token-action-hud-ironsworn)](LICENSE)
 
 The `Token Action HUD Ironsworn` is a repositionable HUD of actions for a selected token for the Ironsworn and Ironsworn: Starforged family of games.
@@ -17,8 +17,28 @@ The `Token Action HUD Ironsworn` is a repositionable HUD of actions for a select
 * Mark progress, make Progress Rolls for Connection, Vow and Progress tracks.
 * Create new Connection, Vow and Progress tracks.
 * Make Progress Roll for Ironsworn Bondset track.
+* End the turn from the HUD when it is the token's turn in combat.
 * Tooltips for Stats, Meters, Impacts, and Combat Position.
+* Move names follow the system's compendiums, including translations.
 * Move the HUD and choose to expand the menus up or down.
+
+## Usage
+
+Select a token to show its HUD. What appears depends on the actor:
+
+| Actor | HUD contents |
+| --- | --- |
+| Character (Starforged and Sundered Isles sheets) | Assets, progress tracks, vows, connections, stats, meters, impacts, combat position, moves, legacies |
+| Character (Ironsworn sheet) | As above, plus the bondset, with Ironsworn debilities and without legacies |
+| Starship | Assets, progress tracks, vehicle troubles |
+| Shared sheet | Assets and progress tracks |
+| Foe | Its items and progress tracks |
+
+* **Left-click** an action to use it: roll a stat, step a meter with `⏴` and `⏵`, toggle an impact, mark progress with `⏵`, or make a progress roll with `⏭`.
+* **Right-click** an asset or track to open its sheet.
+* Click a **meter's value** to roll it. Click **Momentum Reset** to burn momentum.
+* Click a **move** to open the move sheet with that move highlighted.
+* The **Sundered Isles hold** meter appears when the system's *Character Hold* setting is on. The **move groups** follow the system's ruleset settings.
 
 ### Supported Systems
 
@@ -44,6 +64,16 @@ The `Token Action HUD Ironsworn` is a repositionable HUD of actions for a select
 
 **IMPORTANT** Token Action HUD Ironsworn/Starforged requires the [Token Action HUD Core](https://foundryvtt.com/packages/token-action-hud-core) module to be installed.
 
+### Compatibility
+
+| Requirement | Version |
+| --- | --- |
+| Foundry VTT | 13 – 14 |
+| [Ironsworn & Starforged Game System](https://foundryvtt.com/packages/foundry-ironsworn) | 1.28.5 and higher |
+| [Token Action HUD Core](https://foundryvtt.com/packages/token-action-hud-core) | 2.1.x |
+
+Token Action HUD Core only loads system modules built for its own major and minor version. If Core updates to a new minor version (for example 2.2) before this module does, the HUD shows no Ironsworn actions until this module is updated.
+
 ### Recommended Modules
 
 Token Action HUD uses the [Color Picker](https://foundryvtt.com/packages/color-picker) library module for its color picker settings.
@@ -54,14 +84,15 @@ For a guide on using Token Action HUD, go to: [How to Use Token Action HUD](http
 
 For questions, feature requests or bug reports, please open an [issue](https://github.com/jendave/token-action-hud-ironsworn/issues).
 
-[Pull requests](https://github.com/jendave/token-action-hud-ironsworn/pulls) are welcome. Please include a reason for the request or create an issue before starting one.
+[Pull requests](https://github.com/jendave/token-action-hud-ironsworn/pulls) are welcome. Please include a reason for the request or create an issue before starting one. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup.
 
 ## Troubleshooting and Tips
 
 * If the HUD layout appears incomplete or is inconsistent among users:
   * In `Configure Settings`, select `Token Action HUD Core`, select `Layout`, click on `Reset All Layouts` and click on `Yes`.
   * This will reset the layout for all users.
-* When a Move is selected from the HUD, the auto-scrolling in the Move Sheet does not always work. Clicking on the HUD item twice should work.
+* After upgrading from 1.2.x, reset the layouts once as described above, so saved layouts drop the old progress-track groups.
+* If the HUD shows no Ironsworn actions, check the Token Action HUD Core version against the compatibility table above.
 
 ## Acknowledgements
 
