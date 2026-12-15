@@ -40,7 +40,7 @@ jobs:
       # Pin the Node version so releases don't break when the runner image
       # updates its default Node. Matches the Node version FoundryVTT ships with.
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -49,8 +49,14 @@ jobs:
       - name: NPM Install packages
         run: npm ci
 
-      # Assemble the distributable module under dist/ (this module has no
-      # compendium packs, so the build just stages the module source and docs).
+      # Lint and test before packaging, so a broken release is never published.
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      # Validate the source and stage the module and docs under dist/.
       - name: Build Module
         run: npm run build
 

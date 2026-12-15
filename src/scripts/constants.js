@@ -17,9 +17,15 @@ export const CORE_MODULE = {
 }
 
 /**
- * Core module version required by the system module
+ * Core module version required by the system module. Token Action HUD Core only loads system modules whose
+ * required version matches its own major.minor version.
  */
 export const REQUIRED_CORE_MODULE_VERSION = '2.1'
+
+/**
+ * Sheet class used by Ironsworn (classic) characters. Starforged and Sundered Isles characters use other sheets.
+ */
+export const IRONSWORN_SHEET_CLASS = 'ironsworn.IronswornCharacterSheetV2'
 
 /**
  * Action types
@@ -30,12 +36,7 @@ export const ACTION_TYPE = {
     meter: 'tokenActionHud.ironsworn.meters',
     impact: 'IRONSWORN.Impacts',
     utility: 'tokenActionHud.utility',
-    moveClassic: 'IRONSWORN.ITEMS.TypeMove' + ' ' + 'IRONSWORN.RULESETS.classic',
-    moveDelve: 'IRONSWORN.ITEMS.TypeMove' + ' ' + 'IRONSWORN.RULESETS.delve',
-    moveStarforged: 'IRONSWORN.ITEMS.TypeMove' + ' ' + 'IRONSWORN.RULESETS.starforged',
-    moveSunderedIsles: 'IRONSWORN.ITEMS.TypeMove' + ' ' + 'IRONSWORN.RULESETS.sundered_isles',
-    moveLodestar: 'IRONSWORN.ITEMS.TypeMove' + ' ' + 'IRONSWORN.RULESETS.lodestar',
-    combatPosition: 'tokenActionHud.combatPosition'
+    combatPosition: 'tokenActionHud.ironsworn.combatPosition.label'
 }
 
 /**
@@ -69,7 +70,8 @@ export const GROUP = {
     vehicleTrouble: { id: 'vehicleTrouble', name: 'IRONSWORN.IMPACT.CATEGORY.Vehicle', type: 'system' },
     bane: { id: 'bane', name: 'IRONSWORN.DEBILITY.CATEGORY.Banes', type: 'system' },
     condition: { id: 'condition', name: 'IRONSWORN.DEBILITY.CATEGORY.Conditions', type: 'system' },
-    utility: { id: 'utility', name: 'tokenActionHud.utility', type: 'system' },
+    token: { id: 'token', name: 'tokenActionHud.token', type: 'system' },
+    combat: { id: 'combat', name: 'tokenActionHud.combat', type: 'system' },
     sessionMoveStarforged: { id: 'sessionMoveStarforged', name: 'IRONSWORN.MOVES.Session Moves', type: 'system' },
     adventureMoveStarforged: { id: 'adventureMoveStarforged', name: 'IRONSWORN.MOVES.Adventure Moves', type: 'system' },
     questMoveStarforged: { id: 'questMoveStarforged', name: 'IRONSWORN.MOVES.Quest Moves', type: 'system' },
@@ -98,7 +100,7 @@ export const GROUP = {
     failureMoveDelve: { id: 'failureMoveDelve', name: 'IRONSWORN.MOVES.Failure Moves', type: 'system' },
     threatMoveDelve: { id: 'threatMoveDelve', name: 'IRONSWORN.MOVES.Threat Moves', type: 'system' },
     rarityMoveDelve: { id: 'rarityMoveDelve', name: 'IRONSWORN.MOVES.Rarity Moves', type: 'system' },
-    combatPosition: { id: 'combatPosition', name: 'tokenActionHud.combatPosition', type: 'system' }
+    combatPosition: { id: 'combatPosition', name: 'tokenActionHud.ironsworn.combatPosition.label', type: 'system' }
 }
 
 /**
@@ -136,7 +138,7 @@ export const STATS = {
  */
 export const LEGACIES = {
     quests: { name: 'IRONSWORN.LEGACY.Quests', groupId: 'quest' },
-    questsIncrease: { name: 'tokenActionHud.ironsworn.markProgress', groupId: 'quest' },
+    questsIncrease: { name: 'IRONSWORN.MarkProgress', groupId: 'quest' },
     bonds: { name: 'IRONSWORN.LEGACY.Bonds', groupId: 'bond' },
     bondsIncrease: { name: 'IRONSWORN.MarkProgress', groupId: 'bond' },
     discoveries: { name: 'IRONSWORN.LEGACY.Discoveries', groupId: 'discovery' },
@@ -144,47 +146,49 @@ export const LEGACIES = {
 }
 
 /**
- * Meters
+ * Condition meters shared by every character. Each meter is a decrease button, the meter itself and an increase button.
+ * @param {string} id          The meter id (also the key in actor.system)
+ * @param {string} description The tooltip translation key
+ * @returns {object}           Meter entries keyed by action id
  */
-export const METERS_IS = {
-    healthDecrease: { name: '\u23F4', groupId: 'health', description: '' },
-    health: { name: 'IRONSWORN.Health', groupId: 'health', description: 'tokenActionHud.ironsworn.condition_meters.health.description' },
-    healthIncrease: { name: '\u23F5', groupId: 'health', description: '' },
-    spiritDecrease: { name: '\u23F4', groupId: 'spirit', description: '' },
-    spirit: { name: 'IRONSWORN.Spirit', groupId: 'spirit', description: 'tokenActionHud.ironsworn.condition_meters.spirit.description' },
-    spiritIncrease: { name: '\u23F5', groupId: 'spirit', description: '' },
-    supplyDecrease: { name: '\u23F4', groupId: 'supply', description: '' },
-    supply: { name: 'IRONSWORN.Supply', groupId: 'supply', description: 'tokenActionHud.ironsworn.condition_meters.supply.description' },
-    supplyIncrease: { name: '\u23F5', groupId: 'supply', description: '' },
-    momentumDecrease: { name: '\u23F4', groupId: 'momentum', description: '' },
-    momentum: { name: 'IRONSWORN.Momentum', groupId: 'momentum', description: '' },
-    momentumIncrease: { name: '\u23F5', groupId: 'momentum', description: '' },
+function meter(id, description) {
+    return {
+        [`${id}Decrease`]: { name: '\u23F4', groupId: id, description: '' },
+        [id]: { name: `IRONSWORN.${id.charAt(0).toUpperCase()}${id.slice(1)}`, groupId: id, description },
+        [`${id}Increase`]: { name: '\u23F5', groupId: id, description: '' }
+    }
+}
+
+const CONDITION_METERS = {
+    ...meter('health', 'tokenActionHud.ironsworn.condition_meters.health.description'),
+    ...meter('spirit', 'tokenActionHud.ironsworn.condition_meters.spirit.description'),
+    ...meter('supply', 'tokenActionHud.ironsworn.condition_meters.supply.description')
+}
+
+const MOMENTUM_METER = {
+    ...meter('momentum', 'tokenActionHud.ironsworn.condition_meters.momentum.description'),
     momentumReset: { name: 'tokenActionHud.ironsworn.momentum.reset', groupId: 'momentum', description: '' },
     momentumMax: { name: 'tokenActionHud.ironsworn.momentum.max', groupId: 'momentum', description: '' }
 }
 
 /**
- * Meters
+ * Meters without the Sundered Isles hold meter
+ */
+export const METERS_IS = { ...CONDITION_METERS, ...MOMENTUM_METER }
+
+/**
+ * Meters with the hold meter (the system's 'character-hold' setting)
  */
 export const METERS_SUNDERED_ISLES = {
-    healthDecrease: { name: '\u23F4', groupId: 'health', description: '' },
-    health: { name: 'IRONSWORN.Health', groupId: 'health', description: 'tokenActionHud.ironsworn.condition_meters.health.description' },
-    healthIncrease: { name: '\u23F5', groupId: 'health', description: '' },
-    spiritDecrease: { name: '\u23F4', groupId: 'spirit', description: '' },
-    spirit: { name: 'IRONSWORN.Spirit', groupId: 'spirit', description: 'tokenActionHud.ironsworn.condition_meters.spirit.description' },
-    spiritIncrease: { name: '\u23F5', groupId: 'spirit', description: '' },
-    supplyDecrease: { name: '\u23F4', groupId: 'supply', description: '' },
-    supply: { name: 'IRONSWORN.Supply', groupId: 'supply', description: 'tokenActionHud.ironsworn.condition_meters.supply.description' },
-    supplyIncrease: { name: '\u23F5', groupId: 'supply', description: '' },
-    holdDecrease: { name: '\u23F4', groupId: 'hold' },
-    hold: { name: 'IRONSWORN.Hold', groupId: 'hold', description: 'tokenActionHud.ironsworn.condition_meters.hold.description' },
-    holdIncrease: { name: '\u23F5', groupId: 'hold', description: '' },
-    momentumDecrease: { name: '\u23F4', groupId: 'momentum', description: '' },
-    momentum: { name: 'IRONSWORN.Momentum', groupId: 'momentum', description: 'tokenActionHud.ironsworn.condition_meters.momentum.description' },
-    momentumIncrease: { name: '\u23F5', groupId: 'momentum', description: '' },
-    momentumReset: { name: 'tokenActionHud.ironsworn.momentum.reset', groupId: 'momentum', description: '' },
-    momentumMax: { name: 'tokenActionHud.ironsworn.momentum.max', groupId: 'momentum', description: '' }
+    ...CONDITION_METERS,
+    ...meter('hold', 'tokenActionHud.ironsworn.condition_meters.hold.description'),
+    ...MOMENTUM_METER
 }
+
+/**
+ * Meter ids that can be raised and lowered from the HUD
+ */
+export const ADJUSTABLE_METERS = ['health', 'spirit', 'supply', 'hold', 'momentum']
 
 /**
  * Impacts for Starforged
@@ -284,7 +288,7 @@ export const MOVES_DELVE = {
     findAnOpportunity: { name: 'Find an Opportunity', groupId: 'delveMoveDelve', uuid: 'Compendium.foundry-ironsworn.ironsworndelvemoves.Item.4da87fd54eaa1b89', actionTypeId: 'moveDelve' },
     locateYourObjective: { name: 'Locate Your Objective', groupId: 'delveMoveDelve', uuid: 'Compendium.foundry-ironsworn.ironsworndelvemoves.Item.2cd0d8934c6659fc', actionTypeId: 'moveDelve' },
     revealADanger: { name: 'Reveal a Danger', groupId: 'delveMoveDelve', uuid: 'Compendium.foundry-ironsworn.ironsworndelvemoves.Item.06f78b87b9532437', actionTypeId: 'moveDelve' },
-    revealADangerAlt: { name: 'Reveal a Danger (alt)', groupId: 'delveMoveDelve', uuid: 'Compendium.foundry-ironsworn.ironsworndelvemoves.Item.c937a79dfda8095d', actionTypeId: 'moveDelve' },
+    revealADangerAlt: { name: 'Reveal a Danger (alternate version)', groupId: 'delveMoveDelve', uuid: 'Compendium.foundry-ironsworn.ironsworndelvemoves.Item.c937a79dfda8095d', actionTypeId: 'moveDelve' },
     learnFromYourFailures: { name: 'Learn From Your Failures', groupId: 'failureMoveDelve', uuid: 'Compendium.foundry-ironsworn.ironsworndelvemoves.Item.d05ecfe8c467bdc5', actionTypeId: 'moveDelve' },
     markYourFailure: { name: 'Mark Your Failure', groupId: 'failureMoveDelve', uuid: 'Compendium.foundry-ironsworn.ironsworndelvemoves.Item.321c86f98e13f183', actionTypeId: 'moveDelve' },
     wieldARarity: { name: 'Wield a Rarity', groupId: 'rarityMoveDelve', uuid: 'Compendium.foundry-ironsworn.ironsworndelvemoves.Item.70c5da168f35295c', actionTypeId: 'moveDelve' },
@@ -379,3 +383,15 @@ export const MOVES_LODESTAR = {
     finishTheScene: { name: 'Finish the Scene', groupId: 'sceneChallengeMoveLodestar', uuid: 'Compendium.foundry-ironsworn.ironswornlodestarmoves.Item.891c56f566092f8e', actionTypeId: 'moveLodestar' },
     secureAnAdvantageSceneChallenge: { name: 'Secure an Advantage (Scene Challenge)', groupId: 'sceneChallengeMoveLodestar', uuid: 'Compendium.foundry-ironsworn.ironswornlodestarmoves.Item.29d091067086ac7f', actionTypeId: 'moveLodestar' }
 }
+
+/**
+ * Rulesets whose moves appear on the HUD, in display order. A ruleset is shown when the Ironsworn system's
+ * `ruleset-<key>` setting is enabled.
+ */
+export const MOVE_RULESETS = [
+    { key: 'classic', actionTypeId: 'moveClassic', moves: MOVES_CLASSIC },
+    { key: 'delve', actionTypeId: 'moveDelve', moves: MOVES_DELVE },
+    { key: 'starforged', actionTypeId: 'moveStarforged', moves: MOVES_STARFORGED },
+    { key: 'sundered_isles', actionTypeId: 'moveSunderedIsles', moves: MOVES_SUNDERED_ISLES },
+    { key: 'lodestar', actionTypeId: 'moveLodestar', moves: MOVES_LODESTAR }
+]

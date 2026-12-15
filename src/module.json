@@ -9,16 +9,18 @@
       "url": "https://jendave.itch.io/"
     }
   ],
-  "flags": {},
   "version": "#{VERSION}#",
   "compatibility": {
     "minimum": "13",
     "verified": "14",
     "maximum": "14"
   },
-  "esmodules": ["./scripts/init.js"],
-  "scripts": [],
-  "styles": ["./styles/tah-ironsworn.css"],
+  "esmodules": [
+    "./scripts/init.js"
+  ],
+  "styles": [
+    "./styles/tah-ironsworn.css"
+  ],
   "languages": [
     {
       "lang": "en",
@@ -26,7 +28,6 @@
       "path": "languages/en.json"
     }
   ],
-  "packs": [],
   "relationships": {
     "systems": [
       {
@@ -43,20 +44,13 @@
       {
         "id": "token-action-hud-core",
         "type": "module",
-        "compatibility": [
-          {
-            "minimum": "2.1.1",
-            "verified": "2.1"
-          }
-        ]
+        "compatibility": {
+          "minimum": "2.1.2",
+          "verified": "2.1"
+        }
       }
-    ],
-    "optional": [],
-    "flags": {
-      "optional": []
-    }
+    ]
   },
-  "socket": false,
   "manifest": "#{MANIFEST}#",
   "url": "#{URL}#",
   "download": "#{DOWNLOAD}#",
@@ -64,6 +58,5 @@
   "changelog": "https://raw.githubusercontent.com/jendave/token-action-hud-ironsworn/main/CHANGELOG.md",
   "readme": "https://raw.githubusercontent.com/jendave/token-action-hud-ironsworn/main/README.md",
   "protected": false,
-  "coreTranslation": false,
   "library": false
 }
