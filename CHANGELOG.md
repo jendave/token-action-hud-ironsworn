@@ -2,11 +2,11 @@
 
 [Token Action HUD Ironsworn](https://foundryvtt.com/packages/token-action-hud-ironsworn)
 
-## [2.0.1](https://github.com/jendave/token-action-hud-ironsworn/releases/tag/1.3.0) (2026-12-15)
+## [2.0.1](https://github.com/jendave/token-action-hud-ironsworn/releases/tag/2.0.1) (2026-12-15)
 
 * Fix build.
 
-## [2.0.0](https://github.com/jendave/token-action-hud-ironsworn/releases/tag/1.3.0) (2026-12-14)
+## [2.0.0](https://github.com/jendave/token-action-hud-ironsworn/releases/tag/2.0.0) (2026-12-14)
 
 * **Reset the layouts after upgrading.** Saved layouts contain old progress-track groups that this version no longer creates.
   * Open `Settings`.
